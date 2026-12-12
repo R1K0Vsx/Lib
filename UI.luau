@@ -47,11 +47,11 @@ local Library = {
     Options = Options,
 
     FontColor = Color3.fromRGB(255, 255, 255),
-    MainColor = Color3.fromRGB(28, 28, 28),
-    BackgroundColor = Color3.fromRGB(20, 20, 20),
-    AccentColor = Color3.fromRGB(127, 0, 255),
-    OutlineColor = Color3.fromRGB(50, 50, 50),
-    RiskColor = Color3.fromRGB(255, 50, 50),
+    MainColor = Color3.fromRGB(10, 10, 10),
+    BackgroundColor = Color3.fromRGB(0, 0, 0),
+    AccentColor = Color3.fromRGB(255, 255, 255),
+    OutlineColor = Color3.fromRGB(55, 55, 55),
+    RiskColor = Color3.fromRGB(255, 255, 255),
 
     Black = Color3.new(0, 0, 0),
     Font = Enum.Font.Code,
@@ -3755,7 +3755,7 @@ function Library:BuildUI(UIState, UIFeatures, GameData, PlayerData, ExecutorName
 
                         local MouseLocation = UserInputService:GetMouseLocation()
 
-                        Cursor.Color = Library.AccentColor
+                        Cursor.Color = Color3.fromRGB(255, 255, 255)
 
                         Cursor.PointA = Vector2.new(MouseLocation.X, MouseLocation.Y)
                         Cursor.PointB = Vector2.new(MouseLocation.X + 16, MouseLocation.Y + 6)
