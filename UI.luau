@@ -1426,8 +1426,10 @@ do
 
                     if Input.UserInputType == Enum.UserInputType.Keyboard then
                         Key = Input.KeyCode.Name
-                    elseif Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.MouseButton2 then
-                        Key = "None"
+                    elseif Input.UserInputType == Enum.UserInputType.MouseButton1 then
+                        Key = "MB1"
+                    elseif Input.UserInputType == Enum.UserInputType.MouseButton2 then
+                        Key = "MB2"
                     else
                         return
                     end
