@@ -3842,6 +3842,17 @@ function Library:BuildUI(UIState, UIFeatures, GameData, PlayerData, ExecutorName
             UIState[1].Aimbot_Type = Value
         end})
         AimbotEnabledToggle:AddKeyPicker("Aimbot_Keybind", {Default = "None", Mode = "Toggle", Text = "Aimbot", SyncToggleState = true})
+        -- Modo directo: el menú del chip solo abre con click derecho, y en táctil no existe.
+        -- Este dropdown setea el mismo KeyPicker sin depender del popup.
+        AimbotEnabledToggle:AddDropdown("Aimbot_KeybindMode", {
+            Text = "Keybind Mode", Default = "Toggle", Values = {"Always", "Toggle", "Hold"},
+            Callback = function(Value)
+                local Picker = Options.Aimbot_Keybind
+                if Picker then
+                    Picker:SetValue({Picker.Value, Value})
+                end
+            end
+        })
 
         local AimbotDependencyBox = Aiming_Aimbot:AddDependencyBox():SetupDependencies({{Toggles.Aimbot_Enabled, true}})
 
