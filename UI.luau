@@ -1,6 +1,6 @@
 --[[
     This is a modified version of Linoria Library, credits to them.
-    PhantomWare — UI Library
+    R1K0V-HUB — UI Library
     Repo: https://github.com/R1K0Vsx/Lib
     Returns the Library table consumed by PhantomForcesMain/Main.luau.
 ]]
@@ -2956,7 +2956,7 @@ do
         Position = UDim2.new(0, 5, 0, 0),
         Size = UDim2.new(1, -4, 1, 0),
         TextSize = 14,
-        Text = "PhantomWare",
+        Text = "R1K0V-HUB",
         TextXAlignment = Enum.TextXAlignment.Left,
         ZIndex = 403,
         Parent = InnerFrame,
@@ -3048,7 +3048,7 @@ function Library:UpdateWatermark()
         local FPS = math.floor(Library.WatermarkState.Frames / (Now - Library.WatermarkState.LastUpdate))
         Library.WatermarkState.Frames, Library.WatermarkState.LastUpdate = 0, Now
         Library.WatermarkText.TextColor3 = Library.WatermarkOptions.Color
-        Library:SetWatermark("PhantomWare | " .. FPS .. " fps | " .. Library:GetPing() .. " ms")
+        Library:SetWatermark("R1K0V-HUB | " .. FPS .. " fps | " .. Library:GetPing() .. " ms")
     end
 end
 
@@ -3288,7 +3288,7 @@ function Library:BuildUI(UIState, UIFeatures, GameData, PlayerData, ExecutorName
         Library:CreateLabel({
             Position = UDim2.new(0, 7, 0, 0),
             Size = UDim2.new(0, 0, 0, 25),
-            Text = "PhantomWare | discord.gg/DsGCKtxxEN" .. (ExecutorName and (" | " .. ExecutorName) or ""),
+            Text = "R1K0V-HUB",
             TextXAlignment = Enum.TextXAlignment.Left,
             ZIndex = 1,
             Parent = Inner
