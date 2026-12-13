@@ -5190,15 +5190,6 @@ function Library:BuildUI(UIState, UIFeatures, GameData, PlayerData, ExecutorName
                 end)
             end
 
-            -- Loadout guardado: reescribe los attachments y el camo elegidos en el menú.
-            local LoadoutApplied, LoadoutTotal = 0, 0
-            if UIFeatures[19] then
-                local CallOk, Applied, Total = pcall(UIFeatures[19])
-                if CallOk then
-                    LoadoutApplied, LoadoutTotal = tonumber(Applied) or 0, tonumber(Total) or 0
-                end
-            end
-
             -- Refresca loadout: página de attachments, evento de arma desbloqueada, página de camos.
             pcall(function()
                 UIFeatures[14]()
@@ -5426,29 +5417,11 @@ end
 
             self:Notify("Unlock All: aplicado.", 4)
 
-            if LoadoutApplied > 0 then
-                self:Notify(string.format("Loadout: %d/%d armas.", LoadoutApplied, LoadoutTotal), 4)
-            end
-
             if FailLine then
                 self:Notify("Unlock All: " .. FailLine:sub(1, 46), 6)
             end
         end})
-        Miscellaneous_ClientSessionUnlocks:AddButton({Text = "Guardar loadout actual", Func = function()
-            if not UIFeatures[20] then
-                return self:Notify("Loadout: Main desactualizado.", 4)
-            end
-
-            local CallOk, Saved, Info = pcall(UIFeatures[20])
-            if not CallOk then
-                return self:Notify("Loadout: error al guardar.", 4)
-            end
-            if Saved then
-                return self:Notify(string.format("Loadout guardado: %d armas.", tonumber(Info) or 0), 4)
-            end
-            self:Notify("Loadout: " .. tostring(Info), 4)
-        end})
-        Miscellaneous_ClientSessionUnlocks:AddLabel("Information [MUST READ | HOVER]", false, "As of 12/6/2026, these Unlocks are undetected, use at your own risk.\n1. These Unlocks only last for the current session and are only visible to you, not others.\n2. Saved attachments and camo reapply on Unlock All and after each respawn; the model updates on the next spawn.\n3. Dropping an Unlocked Knife in a match will make it dissapear.")
+        Miscellaneous_ClientSessionUnlocks:AddLabel("Information [MUST READ | HOVER]", false, "As of 12/6/2026, these Unlocks are undetected, use at your own risk.\n1. These Unlocks only last for the current session and are only visible to you, not others.\n2. Dropping Unlocked weapons makes it lose any Unlocked Add-Ons meaning you'll need to respawn to have the Add-Ons again.\n3. Dropping an Unlocked Knife in a match will make it dissapear.")
 
         local Miscellaneous_Extras = MiscellaneousTab:AddRightGroupbox("Extras")
         Miscellaneous_Extras:AddToggle("Extras_BreakAllWindows", {Text = "Break All Windows", Default = UIState[3].Extras_BreakAllWindows, Callback = function(Value)
