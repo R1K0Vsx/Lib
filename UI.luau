@@ -5161,6 +5161,266 @@ function Library:BuildUI(UIState, UIFeatures, GameData, PlayerData, ExecutorName
                 break
             end
         end})
+        Miscellaneous_ClientSessionUnlocks:AddButton({Text = "Unlock All", Func = function()
+            -- 1) Lo que Main ya resuelve en este VM, sin actores.
+            UIState[3].ClientSessionUnlocks_AttachmentsUnlocked = true
+            UIState[3].ClientSessionUnlocks_KnivesUnlocked = true
+            -- Armas: lo resuelve el hook de ownsWeapon en Main.
+            UIState[3].ClientSessionUnlocks_WeaponsUnlocked = true
+
+            -- 2) Camos: mismo camino que el botón individual.
+            if not UIState[3].ClientSessionUnlocks_CamosUnlocked then
+                pcall(function()
+                    local Gc = getgc or get_gc
+                    for _, Table in next, Gc(true) do
+                        if type(Table) ~= "table" or not rawget(Table, "Mentha Spicata") or not rawget(Table, "Dove blue") then
+                            continue
+                        end
+                        for Name, Data in next, Table do
+                            local Case = type(Data) == "table" and Data.Case
+                            if Case then
+                                pcall(function()
+                                    PlayerData[2](PlayerData[1](), Case, true).Skins[Name] = {ALL = true}
+                                end)
+                            end
+                        end
+                        UIState[3].ClientSessionUnlocks_CamosUnlocked = true
+                        break
+                    end
+                end)
+            end
+
+            -- Refresca loadout: página de attachments, evento de arma desbloqueada, página de camos.
+            pcall(function()
+                UIFeatures[14]()
+                UIFeatures[15]()
+                UIFeatures[16]()
+            end)
+
+            -- 3) Actores: ownsWeapon / ownsAttachment / ownsBlueprint / inventario.
+            local GetDeletedActors = getdeletedactors or get_deleted_actors
+            local GetActors = getactors or get_actors
+            local RunOnActor = run_on_actor or runonactor
+            local Mailbox = game:GetService("Workspace")
+
+            for _, Child in next, Mailbox:GetChildren() do
+                if Child.Name == "ns__UnlockAllReport" then
+                    Child:Destroy()
+                end
+            end
+
+            local Actors, Seen = {}, {}
+            for _, Getter in next, {GetDeletedActors, GetActors} do
+                if type(Getter) == "function" then
+                    local Ok, List = pcall(Getter)
+                    if Ok and type(List) == "table" then
+                        for _, Actor in next, List do
+                            if typeof(Actor) == "Instance" and Actor:IsA("Actor") and not Seen[Actor] then
+                                Seen[Actor] = true
+                                table.insert(Actors, Actor)
+                            end
+                        end
+                    end
+                end
+            end
+
+            local Payload = [=[
+local Mailbox = game:GetService("Workspace")
+
+local function Report(Status)
+    pcall(function()
+        local Entry = Instance.new("StringValue")
+        Entry.Name = "ns__UnlockAllReport"
+        Entry.Value = tostring(Status)
+        Entry.Parent = Mailbox
+    end)
+end
+
+local Ok, Err = pcall(function()
+    local Installed, Skipped, Failed, Refreshed = 0, 0, 0, 0
+    local HookCheck = type(isfunctionhooked) == "function" and isfunctionhooked or nil
+    local NewC = type(newcclosure) == "function" and newcclosure or function(Function) return Function end
+    local IsL = type(islclosure) == "function" and islclosure or function() return true end
+
+    local function HookTrue(Function)
+        if type(Function) ~= "function" then
+            Failed = Failed + 1
+            return
+        end
+        if HookCheck and HookCheck(Function) then
+            Skipped = Skipped + 1
+            return
+        end
+        local Good = pcall(function()
+            hookfunction(Function, NewC(function() return true end))
+        end)
+        if Good then
+            Installed = Installed + 1
+        else
+            Failed = Failed + 1
+        end
+    end
+
+    local Data
+    pcall(function()
+        local Shared = getrenv().shared
+        if type(Shared) == "table" and type(Shared.require) == "function" then
+            Data = Shared.require("PlayerDataUtils")
+        end
+    end)
+
+    if type(Data) ~= "table" then
+        for _, Value in next, getgc(true) do
+            if type(Value) == "table" and type(rawget(Value, "ownsWeapon")) == "function" and type(rawget(Value, "ownsAttachment")) == "function" then
+                Data = Value
+                break
+            end
+        end
+    end
+
+    if type(Data) == "table" then
+        HookTrue(Data.ownsWeapon)
+        HookTrue(Data.ownsAttachment)
+    end
+
+    local Blueprints = {}
+    for _, Value in next, getgc(true) do
+        if type(Value) == "table" then
+            local Blueprint = rawget(Value, "ownsBlueprint")
+            if type(Blueprint) == "function" then
+                table.insert(Blueprints, Blueprint)
+            end
+        end
+    end
+    for _, Blueprint in next, Blueprints do
+        HookTrue(Blueprint)
+    end
+
+    local CamoDatabase
+    pcall(function()
+        local ReplicatedStorage = game:GetService("ReplicatedStorage")
+        local Content = ReplicatedStorage:WaitForChild("Content", 5)
+        local Production = Content and Content:WaitForChild("ProductionContent", 5)
+        local Camo = Production and Production:WaitForChild("CamoDatabase", 5)
+        if Camo then
+            CamoDatabase = require(Camo)
+        end
+    end)
+
+    local Inventory
+    if type(Data) == "table" then
+        Inventory = Data.getInventoryData
+    end
+    if type(Inventory) ~= "function" then
+        for _, Value in next, getgc() do
+            if type(Value) == "function" and IsL(Value) then
+                if debug.info(Value, "n") == "getInventoryData" then
+                    Inventory = Value
+                    break
+                end
+            end
+        end
+    end
+
+    if type(Inventory) == "function" and type(CamoDatabase) == "table" then
+        local Old
+        local Good = pcall(function()
+            Old = hookfunction(Inventory, NewC(function(PlayerData)
+                local Inv = Old(PlayerData)
+                if type(Inv) ~= "table" then
+                    return Inv
+                end
+                for SkinName, SkinData in next, CamoDatabase do
+                    local Case = type(SkinData) == "table" and SkinData.Case
+                    if Case then
+                        local Bucket = Inv[Case]
+                        if type(Bucket) ~= "table" then
+                            Bucket = {Cases = {Count = 0, Assigned = {}}, Keys = 0, Skins = {}}
+                            Inv[Case] = Bucket
+                        end
+                        if type(Bucket.Skins) ~= "table" then
+                            Bucket.Skins = {}
+                        end
+                        local Skin = Bucket.Skins[SkinName]
+                        if type(Skin) ~= "table" then
+                            Skin = {}
+                            Bucket.Skins[SkinName] = Skin
+                        end
+                        Skin.ALL = true
+                    end
+                end
+                return Inv
+            end))
+        end)
+        if Good then
+            Installed = Installed + 1
+        else
+            Failed = Failed + 1
+        end
+    else
+        Failed = Failed + 1
+    end
+
+    for _, Value in next, getgc() do
+        if type(Value) == "function" and IsL(Value) then
+            local Name = debug.info(Value, "n")
+            if type(Name) == "string" and Name:find("updateWeaponList") then
+                if pcall(Value) then
+                    Refreshed = Refreshed + 1
+                end
+            end
+        end
+    end
+
+    Report(string.format("ok|hooks=%d|skip=%d|fail=%d|refresh=%d|camo=%s", Installed, Skipped, Failed, Refreshed, tostring(CamoDatabase ~= nil)))
+end)
+
+if not Ok then
+    Report("err|" .. tostring(Err))
+end
+            ]=]
+
+            local RunPayload = function()
+                pcall(function()
+                    local Chunk = loadstring(Payload)
+                    if Chunk then
+                        Chunk()
+                    end
+                end)
+            end
+
+            RunPayload()
+
+            if type(RunOnActor) == "function" then
+                for _, Actor in next, Actors do
+                    pcall(RunOnActor, Actor, Payload)
+                end
+            end
+
+            task.wait(0.9)
+
+            local Reports = {}
+            for _, Child in next, Mailbox:GetChildren() do
+                if Child.Name == "ns__UnlockAllReport" then
+                    table.insert(Reports, tostring(Child.Value))
+                    Child:Destroy()
+                end
+            end
+
+            local FailLine
+            for _, Line in next, Reports do
+                if Line:sub(1, 2) ~= "ok" then
+                    FailLine = Line
+                    break
+                end
+            end
+
+            self:Notify("Unlock All: aplicado.", 4)
+
+            if FailLine then
+                self:Notify("Unlock All: " .. FailLine:sub(1, 46), 6)
+            end
+        end})
         Miscellaneous_ClientSessionUnlocks:AddLabel("Information [MUST READ | HOVER]", false, "As of 12/6/2026, these Unlocks are undetected, use at your own risk.\n1. These Unlocks only last for the current session and are only visible to you, not others.\n2. Dropping Unlocked weapons makes it lose any Unlocked Add-Ons meaning you'll need to respawn to have the Add-Ons again.\n3. Dropping an Unlocked Knife in a match will make it dissapear.")
 
         local Miscellaneous_Extras = MiscellaneousTab:AddRightGroupbox("Extras")
