@@ -6,7 +6,7 @@
 ]]
 
 local clonerefFunction = cloneref or clone_ref or clonereference or clone_reference
-local ns__cloneref = clonerefFunction and function(Object)
+local r1k__cloneref = clonerefFunction and function(Object)
 	local Success, Result = pcall(clonerefFunction, Object)
 	return Success and Result or Object
 end or function(Object)
@@ -19,7 +19,7 @@ local TweenService = game:GetService("TweenService")
 local TextService = game:GetService("TextService")
 local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
-local CoreGui = ns__cloneref(game:GetService("CoreGui"))
+local CoreGui = r1k__cloneref(game:GetService("CoreGui"))
 local Players = game:GetService("Players")
 local Stats = game:GetService("Stats")
 local DataPing = Stats:WaitForChild("Network", 9e9):WaitForChild("ServerStatsItem", 9e9):WaitForChild("Data Ping", 9e9)
@@ -28,10 +28,10 @@ local PreRender = RunService.PreRender
 local Heartbeat = RunService.Heartbeat
 
 local LocalPlayer = Players.LocalPlayer
-local Mouse = ns__cloneref(LocalPlayer:GetMouse())
+local Mouse = r1k__cloneref(LocalPlayer:GetMouse())
 local Camera = workspace.CurrentCamera
 
-local ScreenGui = ns__cloneref(Instance.new("ScreenGui"))
+local ScreenGui = r1k__cloneref(Instance.new("ScreenGui"))
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
 ScreenGui.Enabled = false
 ScreenGui.Parent = CoreGui
@@ -113,7 +113,7 @@ end
 function Library:Create(Class, Properties)
     local _Instance = Class
     if type(Class) == "string" then
-        _Instance = ns__cloneref(Instance.new(Class))
+        _Instance = r1k__cloneref(Instance.new(Class))
     end
     for Property, Value in next, Properties do
         _Instance[Property] = Value
@@ -3213,13 +3213,13 @@ local function WriteLocalConfig(Name, Data)
         return Library:Notify("Failed to serialize configuration.", 3)
     end
 
-    writefile("NikoletoScripts/PhantomWare/PhantomForces/Configs/" .. Name .. ".ns", Encoded)
+    writefile("R1K0V/PhantomForces/Configs/" .. Name .. ".cfg", Encoded)
     return true
 end
 
 local function GetAutoload()
-    if isfile("NikoletoScripts/PhantomWare/PhantomForces/Autoload.ns") then
-        local Name = readfile("NikoletoScripts/PhantomWare/PhantomForces/Autoload.ns")
+    if isfile("R1K0V/PhantomForces/Autoload.cfg") then
+        local Name = readfile("R1K0V/PhantomForces/Autoload.cfg")
         if #Name > 0 then
             return Name
         end
@@ -3227,7 +3227,7 @@ local function GetAutoload()
 end
 
 local function LoadLocalConfig(Name)
-    local Path = "NikoletoScripts/PhantomWare/PhantomForces/Configs/" .. Name .. ".ns"
+    local Path = "R1K0V/PhantomForces/Configs/" .. Name .. ".cfg"
     local Content = isfile(Path) and readfile(Path)
     if not Content then
         return Library:Notify("Config no longer exists.", 3)
@@ -3248,7 +3248,7 @@ end
 
 function Library:BuildUI(UIState, UIFeatures, GameData, PlayerData, ExecutorName)
 	pcall(function()
-		CoreGui.ns__PhantomWare__Loader.LoadedScript:Destroy()
+		CoreGui.R1K0V__Loader.LoadedScript:Destroy()
 	end)
 
     local AimingTab, VisualsTab, MiscellaneousTab, SettingsTab, ConfigsTab = (function()
@@ -5204,7 +5204,7 @@ function Library:BuildUI(UIState, UIFeatures, GameData, PlayerData, ExecutorName
             local Mailbox = game:GetService("Workspace")
 
             for _, Child in next, Mailbox:GetChildren() do
-                if Child.Name == "ns__UnlockAllReport" then
+                if Child.Name == "r1k__UnlockAllReport" then
                     Child:Destroy()
                 end
             end
@@ -5230,7 +5230,7 @@ local Mailbox = game:GetService("Workspace")
 local function Report(Status)
     pcall(function()
         local Entry = Instance.new("StringValue")
-        Entry.Name = "ns__UnlockAllReport"
+        Entry.Name = "r1k__UnlockAllReport"
         Entry.Value = tostring(Status)
         Entry.Parent = Mailbox
     end)
@@ -5401,7 +5401,7 @@ end
 
             local Reports = {}
             for _, Child in next, Mailbox:GetChildren() do
-                if Child.Name == "ns__UnlockAllReport" then
+                if Child.Name == "r1k__UnlockAllReport" then
                     table.insert(Reports, tostring(Child.Value))
                     Child:Destroy()
                 end
@@ -5568,7 +5568,7 @@ end
             end
 
             local Number = 1
-            while isfile("NikoletoScripts/PhantomWare/PhantomForces/Configs/ImportedConfig_" .. Number .. ".ns") do
+            while isfile("R1K0V/PhantomForces/Configs/ImportedConfig_" .. Number .. ".cfg") do
                 Number += 1
             end
 
@@ -5611,10 +5611,10 @@ end
             end
 
             if GetAutoload() == SelectedLocalName then
-                delfile("NikoletoScripts/PhantomWare/PhantomForces/Autoload.ns")
+                delfile("R1K0V/PhantomForces/Autoload.cfg")
                 Library:Notify("Removed Configuration Profile from Autoload.", 3)
             else
-                writefile("NikoletoScripts/PhantomWare/PhantomForces/Autoload.ns", SelectedLocalName)
+                writefile("R1K0V/PhantomForces/Autoload.cfg", SelectedLocalName)
                 Library:Notify("Set " .. SelectedLocalName .. " as Autoload.", 3)
             end
 
@@ -5656,7 +5656,7 @@ end
                 return
             end
 
-            local ConfigPath = "NikoletoScripts/PhantomWare/PhantomForces/Configs/" .. Name .. ".ns"
+            local ConfigPath = "R1K0V/PhantomForces/Configs/" .. Name .. ".cfg"
             if isfile(ConfigPath) then
                 local LowerName = string.lower(Name)
                 for ExistingName in next, ConfigRows do
@@ -5813,8 +5813,8 @@ end
                 return Library:Notify("Name contains invalid characters.", 3)
             end
 
-            local OldPath = "NikoletoScripts/PhantomWare/PhantomForces/Configs/" .. RenameSourceName .. ".ns"
-            local NewPath = "NikoletoScripts/PhantomWare/PhantomForces/Configs/" .. NewName .. ".ns"
+            local OldPath = "R1K0V/PhantomForces/Configs/" .. RenameSourceName .. ".cfg"
+            local NewPath = "R1K0V/PhantomForces/Configs/" .. NewName .. ".cfg"
             if isfile(NewPath) then
                 return Library:Notify("A config with that name already exists.", 3)
             end
@@ -5828,7 +5828,7 @@ end
             writefile(NewPath, readfile(OldPath))
             delfile(OldPath)
             if GetAutoload() == RenameSourceName then
-                writefile("NikoletoScripts/PhantomWare/PhantomForces/Autoload.ns", NewName)
+                writefile("R1K0V/PhantomForces/Autoload.cfg", NewName)
             end
 
             if LoadedProfile == RenameSourceName then
@@ -5855,8 +5855,8 @@ end
             table.clear(ConfigRows)
 
             local Names = {}
-            if isfolder("NikoletoScripts/PhantomWare/PhantomForces/Configs") then
-                for _,FilePath in next, listfiles("NikoletoScripts/PhantomWare/PhantomForces/Configs") do
+            if isfolder("R1K0V/PhantomForces/Configs") then
+                for _,FilePath in next, listfiles("R1K0V/PhantomForces/Configs") do
                     local Name = string.match(FilePath, "([^/\\]*)%.ns$")
                     if Name then
                         Names[#Names + 1] = Name
@@ -5912,7 +5912,7 @@ end
 
                 if setclipboard then
                     MakeButton(Row, "Copy", UDim2.new(1, -192, 0, 1), UDim2.new(0, 60, 0, 18), function()
-                        local Path = "NikoletoScripts/PhantomForces/Configs/" .. Name .. ".ns"
+                        local Path = "R1K0V/PhantomForces/Configs/" .. Name .. ".cfg"
                         if isfile(Path) then
                             setclipboard(readfile(Path))
                             Library:Notify("Copied Config: " .. Name, 3)
@@ -5931,13 +5931,13 @@ end
                 end)
 
                 MakeButton(Row, "Delete", UDim2.new(1, -64, 0, 1), UDim2.new(0, 60, 0, 18), function()
-                    local Path = "NikoletoScripts/PhantomWare/PhantomForces/Configs/" .. Name .. ".ns"
+                    local Path = "R1K0V/PhantomForces/Configs/" .. Name .. ".cfg"
                     if isfile(Path) then
                         delfile(Path)
                     end
 
                     if GetAutoload() == Name then
-                        delfile("NikoletoScripts/PhantomWare/PhantomForces/Autoload.ns")
+                        delfile("R1K0V/PhantomForces/Autoload.cfg")
                     end
 
                     if LoadedProfile == Name then
