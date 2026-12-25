@@ -1,8 +1,6 @@
 --[[
     This is a modified version of Linoria Library, credits to them.
-    R1K0V-HUB — UI Library
-    Repo: https://github.com/R1K0Vsx/Lib
-    Returns the Library table consumed by PhantomForcesMain/Main.luau.
+    R1K0V-HUB — UI Library.
 ]]
 
 local clonerefFunction = cloneref or clone_ref or clonereference or clone_reference
